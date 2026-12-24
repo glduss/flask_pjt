@@ -67,7 +67,7 @@
       <label class="field" for="picker">카메라
         <select id="picker" disabled><option value="">등록된 카메라 없음</option></select>
       </label>
-      <button id="all" type="button" disabled>모두 보기</button>
+      {#<button id="all" type="button" disabled>모두 보기</button>#}
       <button id="remove" type="button" disabled>삭제</button>
     </div>
     </section>
@@ -301,7 +301,6 @@
     });
 
     async function start() {
-      show([]);
       try {
         await loadCameras();
         show(cameraNames);
