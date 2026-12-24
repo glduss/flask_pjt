@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>카메라 보기와 탐지 사진 검색</title>
   <style>
-    :root { --paper: #ffffff; --panel: white; --text: #270c30; --muted: #6d4570; --line: #cad6e2; --accent: #1b5b52; --radius: 14px; }
+    :root { --paper: #ffffff; --panel: #2ec4b6; --text: #17283b; --muted: #455a70; --line: #cad6e2; --accent: #1b5b52; --radius: 14px; }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--paper); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
     .shell { max-width: 1380px; margin: auto; padding: 28px clamp(16px, 4vw, 56px); }
@@ -67,7 +67,7 @@
       <label class="field" for="picker">카메라
         <select id="picker" disabled><option value="">등록된 카메라 없음</option></select>
       </label>
-      {#<button id="all" type="button" disabled>모두 보기</button>#}
+      <button id="all" type="button" disabled>모두 보기</button>
       <button id="remove" type="button" disabled>삭제</button>
     </div>
     </section>
@@ -272,7 +272,7 @@
         searchSummary.textContent = "조건에 맞는 사진이 없습니다. 조건을 비우거나 넓혀 보세요.";
         return;
       }
-      searchSummary.textContent = "사진 " + rows.length + "장 (최근 것부터, 최대 60장)";
+      searchSummary.textContent = "사진 " + rows.length + "장 (최근 것부터, 최대 30장)";
       for (const row of rows) {
         const figure = document.createElement("figure");
         const link = document.createElement("a");
