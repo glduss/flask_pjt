@@ -68,7 +68,7 @@ def save_log(name, result, picture) -> None:  # 반환 없음. 찾은 것을 세
             for label in counts:
                 writer.writerow([now, name, label, counts[label], photo])
 
-
+//
 def read_camera(hub, url, name) -> None:  # 반환 없음. 일꾼으로 돌며 장면을 방송허브에 놓는다
     """방송허브 일꾼: 카메라를 한 번만 읽어 새 장면을 방송허브에 둔다. 시청과 녹화가 모두 없으면 약 5초 뒤 멈춘다."""
     # 열기 3초·읽기 5초까지만 기다린다(꺼진 카메라 하나가 오래 붙잡지 않게)
