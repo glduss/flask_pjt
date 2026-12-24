@@ -241,7 +241,7 @@ def search_photos() -> Response:  # 반환: 조건에 맞는 기록과 사진 �
             continue  # 사진 파일이 지워졌으면 건너뛴다
         found.append(row)
     found.reverse()  # 최근 것이 먼저 보이게 한다
-    return jsonify(found[:60])  # 최대 60장
+    return jsonify(found[:30])  # 최대 60장
 
 
 @app.route("/snapshots/<path:photo>")
