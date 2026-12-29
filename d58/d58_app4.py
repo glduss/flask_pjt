@@ -210,8 +210,15 @@ def read_rows() -> list:  # 반환: CSV 의 모든 줄(딕셔너리 목록)
 @app.route("/api/search/options", methods=["GET"])
 def search_options() -> Response:  # 반환: 기록에 있는 카메라 이름과 종류 목록(JSON 응답)
     rows = read_rows()
-    return jsonify(cameras=sorted({row["카메라"] for row in rows}),
-                   labels=sorted({row["종류"] for row in rows}))
+    csv_cameras = {row["카메라"] for row in rows if row.get("카메라")}
+    all_cameras = sorted(csv_cameras | set(cameras.keys()))
+
+    # 옵션 A: CSV에 기록된 종류 + YOLO 모델이 탐지할 수 있는 전체 클래스
+    csv_labels = {row["종류"] for row in rows if row.get("종류")}
+    model_labels = set(model.names.values()) if hasattr(model, "names") else set()
+    all_labels = sorted(csv_labels | model_labels)
+
+    return jsonify(cameras=all_cameras, labels=all_labels)
 
 
 @app.route("/api/search", methods=["GET"])
