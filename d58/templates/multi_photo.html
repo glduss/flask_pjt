@@ -253,11 +253,35 @@
       count.textContent = "카메라 " + cameraNames.length + "대";
     }
 
+    // [추가] 서버는 주소를 다시 알려 주지 않으므로, 등록할 때 브라우저에 기억해 둔다
+    function loadAddresses() {  // 반환: { 이름: 주소 }
+      try {
+        return JSON.parse(localStorage.getItem("cameraAddresses")) || {};
+      } catch (error) {
+        return {};
+      }
+    }
+    function saveAddress(name, address) {
+      const addresses = loadAddresses();
+      addresses[name] = address;
+      localStorage.setItem("cameraAddresses", JSON.stringify(addresses));
+    }
+    function fillInputs() {  // [추가] 고른 카메라의 이름과 주소를 입력칸에 넣는다
+      const name = picker.value;
+      nameInput.value = name;
+      addressInput.value = name ? loadAddresses()[name] || "" : "";
+    }
+    picker.addEventListener("click", function () {  // [추가] 이미 선택된 카메라를 다시 골라도 채운다
+      if (picker.value) fillInputs();  // 고른 카메라가 없으면 쓰던 글자를 지우지 않는다
+    });
+
     picker.addEventListener("change", function () {
+      fillInputs();  // [추가]
       show(picker.value ? [picker.value] : []);
     });
     allButton.addEventListener("click", function () {
       picker.value = "";
+      fillInputs();  // [추가] 선택이 풀렸으니 칸을 비운다
       show(cameraNames);
     });
 
@@ -273,6 +297,7 @@
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "삭제하지 못했습니다.");
         await loadCameras();
+        fillInputs();  // [추가] 삭제했으니 칸을 비운다
         show(cameraNames);
         message.textContent = name + " 삭제 완료";
       } catch (error) {
@@ -291,6 +316,7 @@
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "등록하지 못했습니다.");
+        saveAddress(result.name, result.address);  // [추가] 등록한 주소를 기억한다
         await loadCameras();
         picker.value = result.name;
         show([result.name]);
