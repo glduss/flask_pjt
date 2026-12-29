@@ -275,7 +275,7 @@
 
     picker.addEventListener("change", function () {
       fillInputs();  // [추가]
-      show(picker.value ? [picker.value] : []);
+      show(picker.value ? [picker.value] : cameraNames);  // 고른 것이 없으면 모두 보여 준다
     });
     allButton.addEventListener("click", function () {
       picker.value = "";
@@ -316,8 +316,8 @@
         if (!response.ok) throw new Error(result.error || "등록하지 못했습니다.");
         saveAddress(result.name, result.address);  // [추가] 등록한 주소를 기억한다
         await loadCameras();
-        picker.value = result.name;
-        show([result.name]);
+        picker.value = "";
+        show(cameraNames);  // 등록하면 모든 카메라를 보여 준다
         message.textContent = result.name + " 등록 완료";
       } catch (error) {
         message.textContent = error.message;
