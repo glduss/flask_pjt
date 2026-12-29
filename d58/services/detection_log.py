@@ -28,9 +28,11 @@ class DetectionLog:
         photo = name + "_" + time.strftime("%Y%m%d_%H%M%S") + ".jpg"
         cv2.imwrite(str(self.snap_dir / photo), picture)  # 상자가 그려진 사진을 저장한다
         with self.lock:
+            # 파일을 비워도 맨 앞에 보이지 않는 표시(BOM, 3바이트)가 남을 수 있어 3바이트까지 빈 파일로 본다
+            is_empty = not self.log_file.exists() or self.log_file.stat().st_size <= 3
             with open(self.log_file, "a", newline="", encoding="utf-8-sig") as file:
                 writer = csv.writer(file)
-                if file.tell() == 0:
+                if is_empty:
                     writer.writerow(["시각", "카메라", "종류", "개수", "사진"])
                 for label in counts:
                     writer.writerow([now, name, label, counts[label], photo])
