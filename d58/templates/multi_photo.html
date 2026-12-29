@@ -127,12 +127,10 @@
       <h2>탐지 사진 검색</h2>
       <form id="search-form">
         <label class="field" for="s-camera">카메라 이름
-          <input id="s-camera" list="camera-list" autocomplete="off" placeholder="비우면 모두">
-          <datalist id="camera-list"></datalist>
+          <select id="s-camera"><option value="">모두</option></select>
         </label>
         <label class="field" for="s-label">종류
-          <input id="s-label" list="label-list" autocomplete="off" placeholder="예: person (비우면 모두)">
-          <datalist id="label-list"></datalist>
+          <select id="s-label"><option value="">모두</option></select>
         </label>
         <label class="field" for="s-date">날짜
           <input id="s-date" type="date">
@@ -337,12 +335,28 @@
     const searchSummary = document.querySelector("#search-summary");
     const photos = document.querySelector("#photos");
 
-    async function loadOptions() {  // 입력칸 자동 완성 목록: 기록에 있는 카메라 이름과 종류
+    async function loadOptions() {
       const response = await fetch("/api/search/options");
       if (!response.ok) return;
       const options = await response.json();
-      document.querySelector("#camera-list").replaceChildren(...options.cameras.map(name => new Option(name)));
-      document.querySelector("#label-list").replaceChildren(...options.labels.map(label => new Option(label)));
+
+      const prevCamera = sCamera.value;
+      const prevLabel = sLabel.value;
+
+      const mergedCameras = [...new Set([...cameraNames, ...(options.cameras || [])])].sort();
+      const mergedLabels = [...new Set(options.labels || [])].sort();
+
+      sCamera.replaceChildren(
+        new Option("모두", ""),
+        ...mergedCameras.map(name => new Option(name, name))
+      );
+      sLabel.replaceChildren(
+        new Option("모두", ""),
+        ...mergedLabels.map(label => new Option(label, label))
+      );
+
+      if ([...sCamera.options].some(o => o.value === prevCamera)) sCamera.value = prevCamera;
+      if ([...sLabel.options].some(o => o.value === prevLabel)) sLabel.value = prevLabel;
     }
 
     async function searchPhotos() {
@@ -402,7 +416,7 @@
     }
     start();
     loadOptions();
-    setInterval(loadOptions, 10000);  // 새 카메라·종류가 기록되면 자동 완성 목록에 보탠다
+    setInterval(loadOptions, 3000);  // 새 카메라·종류가 기록되면 선택 목록에 보탠다
 
   </script>
 </body>
