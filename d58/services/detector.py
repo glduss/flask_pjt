@@ -12,6 +12,3 @@ class Detector:
     def detect(self, frame):  # 반환: 장면 한 장의 탐지 결과
         with self.lock:
             return self.model(frame, conf=0.25, verbose=False)[0]
-
-    def labels(self) -> set:  # 반환: 모델이 탐지할 수 있는 모든 종류
-        return set(self.model.names.values())
