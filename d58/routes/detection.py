@@ -1,7 +1,7 @@
 # 탐지 기록·검색·사진: /api/detections, /api/search, /snapshots
 from flask import Blueprint, jsonify, request, send_from_directory
 
-from services import camera_manager, detection_log, detector
+from services import camera_manager, detection_log
 
 detection_bp = Blueprint("detection", __name__)
 
@@ -13,10 +13,11 @@ def list_detections():
 
 @detection_bp.route("/api/search/options", methods=["GET"])
 def search_options():
-    """검색 목록: 기록에 있는 것 + 등록된 카메라 + 모델이 아는 종류."""
+    """?camera=이름 이면 그 카메라에 찍힌 종류만 돌려준다. 카메라를 안 고르면 종류는 비어 있다."""
+    camera = request.args.get("camera", "").strip()
     rows = detection_log.read_rows()
     cameras = {row["카메라"] for row in rows if row.get("카메라")} | set(camera_manager.names())
-    labels = {row["종류"] for row in rows if row.get("종류")} | detector.labels()
+    labels = {row["종류"] for row in rows if camera and row["카메라"] == camera and row.get("종류")}
     return jsonify(cameras=sorted(cameras), labels=sorted(labels))
 
 

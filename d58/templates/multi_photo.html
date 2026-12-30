@@ -363,10 +363,12 @@
       logCount.textContent = rows.length + "줄";
     }
 
-    async function loadOptions() {
-      const response = await fetch("/api/search/options");
+    async function loadOptions() {  // 종류 목록은 고른 카메라에 찍힌 것만 받는다
+      const camera = sCamera.value;
+      const response = await fetch("/api/search/options?" + new URLSearchParams({ camera }));
       if (!response.ok) return;
       const options = await response.json();
+      if (sCamera.value !== camera) return;  // 기다리는 사이 다른 카메라를 골랐으면 옛 답은 버린다
 
       const prevCamera = sCamera.value;
       const prevLabel = sLabel.value;
@@ -427,6 +429,11 @@
         photos.append(figure);
       }
     }
+
+    sCamera.addEventListener("change", function () {
+      sLabel.replaceChildren(new Option("모두", ""));  // 앞 카메라의 종류를 비우고 새로 받는다
+      loadOptions();
+    });
 
     searchForm.addEventListener("submit", function (event) {
       event.preventDefault();
